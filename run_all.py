@@ -3,15 +3,14 @@ run_all.py
 ----------
 Runs the whole project, from the raw data to every table and figure in Results/.
 
-Run from the repository folder:   python run_all.py     (about 35 minutes in total; about 15
-                                                         minutes without notebook 05b)
+Run from the repository folder:   python run_all.py     (about 60 minutes in total; about 15
+                                                         minutes without notebooks tuning and gaussian_process)
 
 Steps (in this order, because each one reads what the previous ones saved):
-  1. code/01_geo_features.py      coordinates and distance to the border (~2 min, needs geopandas)
-  2. code/02_clean_merge.py       the 2022 commune dataset (< 1 min)
-     code/02b_later_years.py      outcomes of 2023-2024 for the out-of-time test (seconds)
-     code/02c_panel.py            the commune x year panel 2011-2022 (seconds)
-  3. notebooks/03 to 08, 04b, 04c, 05b: each notebook is run from top to bottom in a fresh
+  1. code/geo_features.py      coordinates and distance to the border (~2 min, needs geopandas)
+  2. code/clean_merge.py       the 2022 commune dataset (< 1 min)
+     code/other_years.py      outcomes of 2023-2024 and the panel 2011-2022 (seconds)
+  3. the notebooks listed in NOTEBOOKS below, in that order: each one is run from top to bottom in a fresh
                                   kernel, and saved with its outputs (tables and figures
                                   also go to Results/<stage>/)
 
@@ -33,15 +32,15 @@ RUN_GEO = True          # step 1 (slow, needs geopandas); data/processed/commune
 RUN_DATA = True         # step 2
 RUN_NOTEBOOKS = True    # step 3
 NOTEBOOKS = [           # remove a notebook from this list to skip it
-    "03_descriptive_stats.ipynb",
-    "04_regression_ols.ipynb",
-    "04b_specification_curve.ipynb",  # every reasonable combination of choices for the two key results
-    "04c_missing_sa.ipynb",            # which communes hide SA (classification) and a reweighted SA result
-    "05_machine_learning.ipynb",       # about 10 minutes
-    "05b_tuning.ipynb",                # about 20 minutes: every tuning option tried (documents notebook 05's choices)
-    "06_clustering.ipynb",
-    "07_later_years.ipynb",
-    "08_panel.ipynb",                  # panel 2011-2022 (fixed effects with pyfixest)
+    "descriptive_stats.ipynb",
+    "regression_ols.ipynb",
+    "specification_curve.ipynb",  # every reasonable combination of choices for the two key results
+    "missing_sa.ipynb",            # which communes hide SA (classification) and a reweighted SA result
+    "machine_learning.ipynb",       # about 10 minutes
+    "tuning.ipynb",                # about 20 minutes: every tuning option tried (documents notebook machine_learning's choices)
+    "gaussian_process.ipynb",      # about 25 minutes: GP kernels, uncertainty, active subspace
+    "clustering.ipynb",
+    "over_time.ipynb",                 # later years (out-of-time test) and the panel 2011-2022
 ]
 
 
@@ -65,11 +64,10 @@ def run_notebook(name):
 
 start = time.perf_counter()
 if RUN_GEO:
-    run_script("code/01_geo_features.py")
+    run_script("code/geo_features.py")
 if RUN_DATA:
-    run_script("code/02_clean_merge.py")
-    run_script("code/02b_later_years.py")
-    run_script("code/02c_panel.py")
+    run_script("code/clean_merge.py")
+    run_script("code/other_years.py")
 if RUN_NOTEBOOKS:
     for name in NOTEBOOKS:
         step_start = time.perf_counter()

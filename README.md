@@ -11,7 +11,7 @@ pip install -r requirements.txt
 ```
 
 ## Run
-Everything, from the raw data to every table and figure, with one command from the repository folder (about 35 minutes on a laptop; about 15 minutes without notebook 05b, which can be switched off at the top of `run_all.py`):
+Everything, from the raw data to every table and figure, with one command from the repository folder (about 60 minutes on a laptop; about 15 minutes without notebooks tuning and gaussian_process, which can be switched off at the top of `run_all.py`):
 ```bash
 python run_all.py
 ```
@@ -19,24 +19,23 @@ It runs the steps below in this order; each notebook is run from top to bottom i
 
 | Step | File | Produces | Time |
 |---|---|---|---|
-| 1 | `python code/01_geo_features.py` | `data/processed/commune_geo.csv` (position, distance to border) | ~2 min |
-| 2 | `python code/02_clean_merge.py` | `data/processed/communes_2022.csv` (2,115 communes × 58 columns) | < 1 min |
-| 2b | `python code/02b_later_years.py` | `data/processed/outcomes_later_years.csv` (tax 2023, social assistance 2023–2024, for the out-of-time test) | a few seconds |
-| 2c | `python code/02c_panel.py` | `data/processed/panel_2011_2022.csv` (2,115 communes × 12 years: population, social assistance, jobs, federal tax) | ~10 seconds |
-| 3 | `notebooks/03_descriptive_stats.ipynb` | tables, figures and LaTeX tables in `Results/descriptive/` | < 1 min |
-| 4 | `notebooks/04_regression_ols.ipynb` | regression tables, figures and LaTeX tables in `Results/regressions/` | ~1 min |
-| 4b | `notebooks/04b_specification_curve.ipynb` | specification curve: the two key results under every combination of controls, sample, weights and outcome, in `Results/specification_curve/` | < 1 min |
-| 4c | `notebooks/04c_missing_sa.ipynb` | which communes have a hidden SA rate (logistic regression, random forest, boosting), and the SA result reweighted by inverse probability weighting, in `Results/missing_sa/` | < 1 min |
-| 5 | `notebooks/05_machine_learning.ipynb` | model comparison, figures and LaTeX tables in `Results/ml/` | ~10 min |
-| 5b | `notebooks/05b_tuning.ipynb` | every tuning option tried (number of trees, full grids, narrow vs wide search, canton-fold tuning) in `Results/tuning/` | ~20 min |
-| 6 | `notebooks/06_clustering.ipynb` | PCA, commune types, figures and LaTeX tables in `Results/clustering/` | < 1 min |
-| 7 | `notebooks/07_later_years.ipynb` | out-of-time test of the 2022 results in `Results/out_of_time/` | ~2 min |
-| 8 | `notebooks/08_panel.ipynb` | panel 2011–2022: changes within communes (commune and canton × year fixed effects, pyfixest), long difference, robustness, slopes by commune type and tax split, in `Results/panel/` | < 1 min |
+| 1 | `python code/geo_features.py` | `data/processed/commune_geo.csv` (position, distance to border) | ~2 min |
+| 2 | `python code/clean_merge.py` | `data/processed/communes_2022.csv` (2,115 communes × 58 columns) | < 1 min |
+| 2b | `python code/other_years.py` | `data/processed/outcomes_later_years.csv` (tax 2023, social assistance 2023–2024, for the out-of-time test) and `data/processed/panel_2011_2022.csv` (2,115 communes × 12 years) | ~15 seconds |
+| 3 | `notebooks/descriptive_stats.ipynb` | tables, figures and LaTeX tables in `Results/descriptive/` | < 1 min |
+| 4 | `notebooks/regression_ols.ipynb` | regression tables, figures and LaTeX tables in `Results/regressions/` | ~1 min |
+| 4b | `notebooks/specification_curve.ipynb` | specification curve: the two key results under every combination of controls, sample, weights and outcome, in `Results/specification_curve/` | < 1 min |
+| 4c | `notebooks/missing_sa.ipynb` | which communes have a hidden SA rate (logistic regression, random forest, boosting), and the SA result reweighted by inverse probability weighting, in `Results/missing_sa/` | < 1 min |
+| 5 | `notebooks/machine_learning.ipynb` | model comparison, figures and LaTeX tables in `Results/ml/` | ~10 min |
+| 5b | `notebooks/tuning.ipynb` | every tuning option tried (number of trees, full grids, narrow vs wide search, canton-fold tuning) in `Results/tuning/` | ~20 min |
+| 5c | `notebooks/gaussian_process.ipynb` | Gaussian processes taken further: four kernels (RBF, one length-scale per feature, Matérn), learned length-scales, coverage of the prediction intervals, an active subspace, in `Results/gaussian_process/` | ~25 min |
+| 6 | `notebooks/clustering.ipynb` | PCA, commune types, figures and LaTeX tables in `Results/clustering/` | < 1 min |
+| 7 | `notebooks/over_time.ipynb` | Part A: out-of-time test of the 2022 results (2023–2024) in `Results/out_of_time/`; Part B: panel 2011–2022 with commune and canton × year fixed effects (pyfixest), long difference, robustness, slopes by commune type and tax split, in `Results/panel/` | ~3 min |
 
 Each stage reads only what the previous one saved. Notebooks run top to bottom from a fresh kernel. `Results/` is created by the code and holds every table and figure, including those in the paper. Shared functions are in `code/helpers.py`. Hardware: a standard laptop / Nuvolos; no GPU.
 
 ## Data
-The main data refer to 2022, at commune level, on the commune list of 6 April 2025. Files for 2023–2025 are used only for an out-of-time test of the 2022 results; files for 2011–2021 only for the panel (notebook 08).
+The main data refer to 2022, at commune level, on the commune list of 6 April 2025. Files for 2023–2025 are used only for an out-of-time test of the 2022 results; files for 2011–2021 only for the panel (Part B of notebook over_time).
 
 | File in `data/raw/` | Source | Licence / use |
 |---|---|---|

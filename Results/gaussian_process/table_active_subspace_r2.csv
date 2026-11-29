@@ -1,0 +1,7 @@
+Outcome,Model,R² (canton folds)
+Tax (log),GP on 1 active direction,0.08487366568587651
+Tax (log),GP on 2 active directions,0.2070041827564313
+Tax (log),"Full GP (Matérn 1.5, one length-scale per feature)",0.20427104369543214
+SA rate (pp),GP on 1 active direction,-0.006838122353658882
+SA rate (pp),GP on 2 active directions,0.10258645852479176
+SA rate (pp),"Full GP (Matérn 1.5, one length-scale per feature)",0.12079754644327279

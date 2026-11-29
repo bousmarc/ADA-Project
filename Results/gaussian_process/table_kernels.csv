@@ -1,0 +1,9 @@
+Outcome,Kernel,Log marginal likelihood per commune,R² (canton folds),RMSE (canton folds)
+Tax (log),"RBF, one length-scale (notebook machine_learning)",-1.2183853726880354,0.21171814472003037,0.5857713102373996
+Tax (log),"RBF, one length-scale per feature",-1.2011254953029495,0.1896172713217832,0.5939261131630468
+Tax (log),"Matérn 1.5, one length-scale per feature",-1.1930739753590107,0.20427104369543214,0.5885317718284849
+Tax (log),"Matérn 2.5, one length-scale per feature",-1.1951897713313386,0.20155794699035579,0.5895342393520474
+SA rate (pp),"RBF, one length-scale (notebook machine_learning)",-1.2325247744897871,0.14093661104327737,1.4667599153836213
+SA rate (pp),"RBF, one length-scale per feature",-1.214552885042122,0.12089601577946363,1.4837698822167547
+SA rate (pp),"Matérn 1.5, one length-scale per feature",-1.2106209079490122,0.12079754644327279,1.4838529791807356
+SA rate (pp),"Matérn 2.5, one length-scale per feature",-1.2112363833231783,0.12265411489429723,1.4822854616614656

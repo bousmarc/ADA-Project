@@ -1,0 +1,17 @@
+\begin{tabular}{llrrr}
+\toprule
+ &  & Log marginal likelihood per commune & R² (canton folds) & RMSE (canton folds) \\
+Outcome & Kernel &  &  &  \\
+\midrule
+\multirow[t]{4}{*}{Tax (log)} & RBF, one length-scale (notebook machine\_learning) & -1.218 & 0.212 & 0.586 \\
+ & RBF, one length-scale per feature & -1.201 & 0.190 & 0.594 \\
+ & Matérn 1.5, one length-scale per feature & -1.193 & 0.204 & 0.589 \\
+ & Matérn 2.5, one length-scale per feature & -1.195 & 0.202 & 0.590 \\
+\cline{1-5}
+\multirow[t]{4}{*}{SA rate (pp)} & RBF, one length-scale (notebook machine\_learning) & -1.233 & 0.141 & 1.467 \\
+ & RBF, one length-scale per feature & -1.215 & 0.121 & 1.484 \\
+ & Matérn 1.5, one length-scale per feature & -1.211 & 0.121 & 1.484 \\
+ & Matérn 2.5, one length-scale per feature & -1.211 & 0.123 & 1.482 \\
+\cline{1-5}
+\bottomrule
+\end{tabular}

@@ -77,7 +77,7 @@ def to_numbers(df, columns):
 def read_key_figures(filename):
     """Read an ESTV key-figures file for individuals (federal direct tax), sheet
     'Gemeinden - Communes': one row per commune for all households ("T").
-    Used for 2022 (02_clean_merge.py) and 2023 (02b_later_years.py)."""
+    Used for 2022 (clean_merge.py) and 2023 (later_years.py)."""
     df = pd.read_excel(RAW / filename, sheet_name="Gemeinden - Communes", header=None)
     for col, text in [(2, "Gemeindenummer"), (4, "Einheit ID"), (6, "stpf"), (7, "snpstbetr"),
                       (12, "median_steink"), (13, "gini_steink")]:
@@ -239,9 +239,9 @@ def save_figure(fig, path):
 
 
 # ---------------------------------------------------------------------------
-# 5. Model data (notebooks 04 and 05)
+# 5. Model data (notebooks regression_ols and machine_learning)
 # ---------------------------------------------------------------------------
-# Explanatory variables of the main model (M4 in notebook 04). A commune
+# Explanatory variables of the main model (M4 in notebook regression_ols). A commune
 # missing any of them is left out, so every model uses the same communes.
 MODEL_VARIABLES = ["foreign_share", "log_population", "log_density", "share_under20",
                    "share_65plus", "jobs_per_capita", "urban_rural", "language", "canton"]
@@ -270,8 +270,8 @@ def stars(p):
     return "***" if p < 0.01 else "**" if p < 0.05 else "*" if p < 0.1 else ""
 
 
-# Right-hand side of the main model M4 (notebook 04): foreign share, size, density, age,
-# jobs, commune type, language region and canton fixed effects (notebooks 04, 06, 07)
+# Right-hand side of the main model M4 (notebook regression_ols): foreign share, size, density, age,
+# jobs, commune type, language region and canton fixed effects (notebooks regression_ols, clustering, over_time)
 M4_CONTROLS = ("foreign_share + log_population + log_density + share_under20 + share_65plus"
                " + jobs_per_capita + C(urban_rural) + C(language) + C(canton)")
 M4_OTHER_CONTROLS = M4_CONTROLS.replace("foreign_share + ", "")   # without foreign share
@@ -279,7 +279,7 @@ M4_OTHER_CONTROLS = M4_CONTROLS.replace("foreign_share + ", "")   # without fore
 
 def fit_clustered(formula, data, weighted=False):
     """OLS (or population-weighted least squares) with standard errors clustered by
-    canton and t-based p-values (26 clusters). Notebooks 04, 06, 07."""
+    canton and t-based p-values (26 clusters). Notebooks regression_ols, clustering, over_time."""
     import statsmodels.formula.api as smf
     groups = pd.factorize(data["canton"])[0]
     if weighted:
@@ -299,7 +299,7 @@ ML_NUMERIC = ["foreign_share", "log_population", "log_density", "share_under20",
 
 
 def ml_features(data):
-    """Features of the machine-learning models (notebooks 05 and 07): the numeric
+    """Features of the machine-learning models (notebooks machine_learning and over_time): the numeric
     model variables plus 0/1 dummies for commune type and language region. No canton
     dummies: a model cannot use a canton dummy to predict a canton it has never seen."""
     dummies = pd.get_dummies(data[["urban_rural", "language"]], drop_first=True, dtype=float)

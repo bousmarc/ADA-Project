@@ -1,0 +1,14 @@
+\begin{tabular}{lrrrrr}
+\toprule
+ & Accuracy & Precision & Recall & F1 & AUC \\
+\midrule
+Always 'reported' (no model) & 0.771 & 0.000 & 0.000 & 0.000 & 0.500 \\
+Logistic regression & 0.871 & 0.762 & 0.638 & 0.694 & 0.920 \\
+Logistic + canton dummies & 0.880 & 0.771 & 0.675 & 0.720 & 0.933 \\
+Random forest & 0.859 & 0.735 & 0.602 & 0.662 & 0.912 \\
+Random forest + canton dummies & 0.867 & 0.778 & 0.588 & 0.670 & 0.919 \\
+Gradient boosting & 0.858 & 0.723 & 0.617 & 0.666 & 0.904 \\
+k-nearest neighbours (k tuned) & 0.825 & 0.775 & 0.335 & 0.468 & 0.882 \\
+Naive Bayes (Gaussian) & 0.796 & 0.542 & 0.714 & 0.617 & 0.853 \\
+\bottomrule
+\end{tabular}

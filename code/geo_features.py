@@ -1,5 +1,5 @@
 """
-code/01_geo_features.py
+code/geo_features.py
 -----------------------
 Stage 1 of the pipeline: geographic features of every commune, from swisstopo's
 swissBOUNDARIES3D: position (centroid) and distance to the national border.
@@ -14,7 +14,7 @@ Output : data/processed/commune_geo.csv
 Coordinates are Swiss LV95 (EPSG:2056), in metres: x = east, y = north.
 Source: Federal Office of Topography swisstopo, swissBOUNDARIES3D.
 
-Run from the repository folder:   python code/01_geo_features.py
+Run from the repository folder:   python code/geo_features.py
 
 Written with the help of Claude (Anthropic); see the paper's appendix.
 """

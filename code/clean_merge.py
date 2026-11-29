@@ -1,11 +1,11 @@
 """
-code/02_clean_merge.py
+code/clean_merge.py
 ----------------------
 Stage 2 of the pipeline: read the raw files, clean them and merge them into ONE
 table with one row per Swiss commune (data for 2022, commune list of 6 April 2025).
 
 Input  : data/raw/ (SFSO, ESTV, FSO permit table) and data/processed/commune_geo.csv
-         (from code/01_geo_features.py, which must run first)
+         (from code/geo_features.py, which must run first)
 Output : data/processed/communes_2022.csv   (2,115 communes x 58 columns)
 
 Main decisions (details in the comments of each section and in the paper):
@@ -24,10 +24,10 @@ Main decisions (details in the comments of each section and in the paper):
   - German and French nationals (% of foreign residents) and residents of
     single-family houses (% of residents), from the SFSO Map Explorer.
   - Tax burden of a single person at CHF 100k and 200k (ESTV tax calculator):
-    used only as a robustness check for tax competition (notebook 04).
+    used only as a robustness check for tax competition (notebook regression_ols).
   - Many asserts stop the script if a file changes layout or a check fails.
 
-Run from the repository folder:   python code/02_clean_merge.py   (under a minute)
+Run from the repository folder:   python code/clean_merge.py   (under a minute)
 
 Written with the help of Claude (Anthropic); see the paper's appendix.
 """
@@ -311,7 +311,7 @@ assert typ.notna().all().all(), "a typology code has no label"
 
 
 # ---------------------------------------------------------------------------
-# 5b. Geography  (already on the 2025 list; built by code/01_geo_features.py
+# 5b. Geography  (already on the 2025 list; built by code/geo_features.py
 #     because reading the maps is slow and needs geopandas)
 # ---------------------------------------------------------------------------
 geo = pd.read_csv(PROCESSED / "commune_geo.csv", encoding="utf-8-sig")
