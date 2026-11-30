@@ -38,7 +38,7 @@ NOTEBOOKS = [           # remove a notebook from this list to skip it
     "missing_sa.ipynb",            # which communes hide SA (classification) and a reweighted SA result
     "machine_learning.ipynb",       # about 10 minutes
     "tuning.ipynb",                # about 20 minutes: every tuning option tried (documents notebook machine_learning's choices)
-    "gaussian_process.ipynb",      # about 25 minutes: GP kernels, uncertainty, active subspace
+    "gaussian_process.ipynb",      # about 25 minutes: GP kernels and uncertainty
     "clustering.ipynb",
     "over_time.ipynb",                 # later years (out-of-time test) and the panel 2011-2022
 ]

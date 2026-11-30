@@ -1,0 +1,9 @@
+types,type (1 = least urban),communes,urban (%),foreign share (median),foreign share (IQR),largest communes,tax slope,SA slope
+Main types (13 variables),1,612,4,10.8,8.5,"Troistorrents, Hautemorges, Reichenbach im Kandertal",0.0371***,0.0093
+Main types (13 variables),2,277,2,12.0,10.1,"Ilanz/Glion, Sigriswil, Scuol",0.0351***,0.0044
+Main types (13 variables),3,754,18,16.1,8.1,"Val-de-Ruz, Einsiedeln, Blonay - Saint-Légier",-0.0020,0.0444***
+Main types (13 variables),4,472,73,28.9,9.8,"Zürich, Genève, Basel",-0.0118**,0.0437***
+Structure only (8 variables),1,308,2,10.8,8.6,"Glarus Süd, Sigriswil, Scuol",0.0310***,0.0065
+Structure only (8 variables),2,585,5,12.05,9.4,"Fully, Vechigen, Fraubrunnen",0.0263**,0.0082
+Structure only (8 variables),3,687,19,16.7,10.2,"Glarus Nord, Val-de-Ruz, Uzwil",-0.0106**,0.0566***
+Structure only (8 variables),4,535,65,26.2,12.3,"Zürich, Genève, Basel",-0.0158***,0.0708***

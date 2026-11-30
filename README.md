@@ -28,7 +28,7 @@ It runs the steps below in this order; each notebook is run from top to bottom i
 | 4c | `notebooks/missing_sa.ipynb` | which communes have a hidden SA rate (logistic regression, random forest, boosting), and the SA result reweighted by inverse probability weighting, in `Results/missing_sa/` | < 1 min |
 | 5 | `notebooks/machine_learning.ipynb` | model comparison, figures and LaTeX tables in `Results/ml/` | ~10 min |
 | 5b | `notebooks/tuning.ipynb` | every tuning option tried (number of trees, full grids, narrow vs wide search, canton-fold tuning) in `Results/tuning/` | ~20 min |
-| 5c | `notebooks/gaussian_process.ipynb` | Gaussian processes taken further: four kernels (RBF, one length-scale per feature, Matérn), learned length-scales, coverage of the prediction intervals, an active subspace, in `Results/gaussian_process/` | ~25 min |
+| 5c | `notebooks/gaussian_process.ipynb` | Gaussian processes taken further: four kernels (RBF, one length-scale per feature, Matérn), learned length-scales, coverage of the prediction intervals, in `Results/gaussian_process/` | ~25 min |
 | 6 | `notebooks/clustering.ipynb` | PCA, commune types, figures and LaTeX tables in `Results/clustering/` | < 1 min |
 | 7 | `notebooks/over_time.ipynb` | Part A: out-of-time test of the 2022 results (2023–2024) in `Results/out_of_time/`; Part B: panel 2011–2022 with commune and canton × year fixed effects (pyfixest), long difference, robustness, slopes by commune type and tax split, in `Results/panel/` | ~3 min |
 
