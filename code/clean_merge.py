@@ -6,7 +6,7 @@ table with one row per Swiss commune (data for 2022, commune list of 6 April 202
 
 Input  : data/raw/ (SFSO, ESTV, FSO permit table) and data/processed/commune_geo.csv
          (from code/geo_features.py, which must run first)
-Output : data/processed/communes_2022.csv   (2,115 communes x 58 columns)
+Output : data/processed/communes_2022.csv   (2,115 communes x 63 columns)
 
 Main decisions (details in the comments of each section and in the paper):
   - Every file is moved to the 2025 commune list with the SFSO mutation register;
@@ -23,6 +23,8 @@ Main decisions (details in the comments of each section and in the paper):
     from a STATPOP table sent by the FSO on request.
   - German and French nationals (% of foreign residents) and residents of
     single-family houses (% of residents), from the SFSO Map Explorer.
+  - Foreign residents in five nationality groups (% of residents; they add up to
+    the foreign share), from FSO STAT-TAB (all nationalities, no hidden cells).
   - Tax burden of a single person at CHF 100k and 200k (ESTV tax calculator):
     used only as a robustness check for tax competition (notebook regression_ols).
   - Many asserts stop the script if a file changes layout or a check fails.
@@ -341,6 +343,17 @@ assert set(house["code"]) == communes_2025, "housing file does not match the 202
 
 
 # ---------------------------------------------------------------------------
+# 5d. Foreign residents by nationality group  (FSO STAT-TAB px-x-0102010000_104,
+#     2025 commune list, no hidden cells). Exported by hand from STAT-TAB (all
+#     communes, all nationalities, place of birth = total); the five groups and the
+#     reader are in helpers.py, shared with the panel (other_years.py). We use the
+#     PERMANENT residents of 2022 (same definition as `population`).
+# ---------------------------------------------------------------------------
+natg = helpers.read_nationality_groups([2022]).drop(columns="year")
+nat_groups = helpers.NAT_GROUPS
+
+
+# ---------------------------------------------------------------------------
 # 6. Merge everything on the commune number, starting from the population list.
 #    Thanks to the checks in harmonise(), every file covers exactly this list.
 # ---------------------------------------------------------------------------
@@ -353,6 +366,7 @@ df = (pop.merge(typ, on="code", how="left")
          .merge(key, on="code", how="left")
          .merge(nat, on="code", how="left")
          .merge(house, on="code", how="left")
+         .merge(natg, on="code", how="left")
          .merge(burden, on="code", how="left"))
 
 
@@ -412,6 +426,11 @@ df["payers_per_filer"] = df["taxpayers"] / df["filers"]
 df["neighbour_share_foreign"] = df["german_share_foreign"] + df["french_share_foreign"]
 df["neighbour_share_pop"] = df["neighbour_share_foreign"] * df["foreign_share"] / 100
 
+# Nationality groups (section 5d), in % of all residents. The five groups add up to
+# the foreign share, so a model with all five splits the foreign-share slope by group.
+for group in nat_groups:
+    df[group] = 100 * df[group] / df["statpop_nat_total"]
+
 
 # ---------------------------------------------------------------------------
 # 9. Report: what is missing  (goes into the paper's data section)
@@ -456,6 +475,11 @@ for col in ["foreign_share", "share_under20", "share_65plus", "sa_rate",
     assert df[col].dropna().between(0, 100).all(), f"{col} outside 0-100 %"
 # German + French cannot exceed all foreigners (shares are rounded to 0.1)
 assert (df["neighbour_share_foreign"].dropna() <= 100.2).all(), "German + French above 100 % of foreigners"
+# STAT-TAB nationality file: same population as the Map Explorer file, and its five
+# groups add up to the foreign share (up to the rounding of foreign_share to 0.1)
+assert (df["statpop_nat_total"] == df["population"]).all(), "STAT-TAB population differs"
+nat_gap = (df[nat_groups].sum(axis=1) - df["foreign_share"]).abs()
+assert nat_gap.dropna().max() < 0.06, "nationality groups do not add up to the foreign share"
 assert df["tax_total"].notna().all(), "a commune without tax data"
 assert (df["tax_total"] > 0).all(), "a commune with zero or negative tax"
 # foreign_share should equal foreigners / population (up to rounding to 0.1)
@@ -482,6 +506,7 @@ assert np.isclose(df["filers_per_capita"] * df["payers_per_filer"] * df["tax_per
                   df["tax_per_capita"]).all(), "three-part split does not multiply back"
 print("\nAll checks passed.")
 
-df = df.drop(columns=["tax_classes", "taxpayers_classes"])   # used only for checks / top share
+df = df.drop(columns=["tax_classes", "taxpayers_classes",    # used only for checks / top share
+                      "statpop_nat_total", "foreigners_nat"])  # used only for checks
 df.to_csv(PROCESSED / "communes_2022.csv", index=False, encoding="utf-8-sig")
 print(f"Saved -> {PROCESSED / 'communes_2022.csv'}")

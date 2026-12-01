@@ -1,0 +1,22 @@
+Outcome,Group,"Panel P2 (within communes, 2011-2022)",Cross-section 2022 (M4)
+Tax per resident (log),North/West Europe and N. America,0.0052** (0.0022),0.0688*** (0.0138)
+Tax per resident (log),Southern Europe,-0.0073*** (0.0028),-0.0017 (0.0084)
+Tax per resident (log),Balkans and Turkey,-0.0067** (0.0032),-0.0592*** (0.0088)
+Tax per resident (log),Eastern EU,-0.0042 (0.0042),0.0083 (0.0136)
+Tax per resident (log),Rest of the world,-0.0234*** (0.0041),-0.0522*** (0.0141)
+Tax per resident (log),p-value: all five slopes equal,0.000,0.000
+Tax per resident (log),Observations,"25,380","2,108"
+Tax per taxpayer (log),North/West Europe and N. America,0.0068*** (0.0021),0.0645*** (0.0129)
+Tax per taxpayer (log),Southern Europe,-0.0023 (0.0029),-0.0008 (0.0068)
+Tax per taxpayer (log),Balkans and Turkey,-0.0008 (0.0032),-0.0552*** (0.0081)
+Tax per taxpayer (log),Eastern EU,0.0059 (0.0040),0.0145 (0.0128)
+Tax per taxpayer (log),Rest of the world,-0.0090** (0.0040),-0.0413*** (0.0126)
+Tax per taxpayer (log),p-value: all five slopes equal,0.014,0.000
+Tax per taxpayer (log),Observations,"25,380","2,108"
+SA rate (pp),North/West Europe and N. America,-0.0097 (0.0127),-0.1115*** (0.0261)
+SA rate (pp),Southern Europe,0.0073 (0.0119),0.0325* (0.0166)
+SA rate (pp),Balkans and Turkey,0.0469** (0.0184),0.0826*** (0.0245)
+SA rate (pp),Eastern EU,-0.0877*** (0.0225),-0.0672* (0.0361)
+SA rate (pp),Rest of the world,0.1229*** (0.0243),0.4307*** (0.0598)
+SA rate (pp),p-value: all five slopes equal,0.000,0.000
+SA rate (pp),Observations,"19,684","1,625"

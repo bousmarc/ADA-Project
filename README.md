@@ -19,8 +19,8 @@ It runs the steps below in this order; each notebook is run from top to bottom i
 
 | Step | File | Produces | Time |
 |---|---|---|---|
-| 1 | `python code/geo_features.py` | `data/processed/commune_geo.csv` (position, distance to border) | ~2 min |
-| 2 | `python code/clean_merge.py` | `data/processed/communes_2022.csv` (2,115 communes × 58 columns) | < 1 min |
+| 1 | `python code/geo_features.py` | `data/processed/commune_geo.csv` (position, distance to border) and `data/processed/commune_shapes.gpkg` (simplified commune shapes, lakes and canton borders, for the maps) | ~2 min |
+| 2 | `python code/clean_merge.py` | `data/processed/communes_2022.csv` (2,115 communes × 63 columns) | < 1 min |
 | 2b | `python code/other_years.py` | `data/processed/outcomes_later_years.csv` (tax 2023, social assistance 2023–2024, for the out-of-time test) and `data/processed/panel_2011_2022.csv` (2,115 communes × 12 years) | ~15 seconds |
 | 3 | `notebooks/descriptive_stats.ipynb` | tables, figures and LaTeX tables in `Results/descriptive/` | < 1 min |
 | 4 | `notebooks/regression_ols.ipynb` | regression tables, figures and LaTeX tables in `Results/regressions/` | ~1 min |
@@ -50,6 +50,7 @@ The main data refer to 2022, at commune level, on the commune list of 6 April 20
 | `population_2011.csv` … `population_2025.csv`, `sa_2011.csv` … `sa_2025.csv`, `jobs_2011.csv` … `jobs_2024.csv` (panel; population and social assistance already on the 2025 commune list, jobs on the 2024 list) | FSO, Map Explorer | OPEN-BY-ASK: non-commercial use, source must be cited |
 | `estv_2011_2021/statistik-dbst-np-kennzahlen-{mit,ohne}-{year}-de.xlsx` (panel; from www.estv.admin.ch, "Statistiken zur direkten Bundessteuer"; tax in CHF millions up to 2019) | ESTV, federal direct tax, key figures for individuals, tax periods 2011–2021 | reproduction allowed with source ("© ESTV") |
 | `commune_mutations_2011_2025.xlsx` (panel: old commune numbers of the 2011–2021 tax files) | FSO, register of commune mutations, 1 January 2011 – 6 April 2025 | FSO terms of use, source must be cited |
+| `px-x-0102010000_104_*.xlsx` (5 files; years 2011–2023, permanent residents by commune and nationality, 2025 commune list, no hidden cells; grouped into five nationality groups in `code/helpers.py`) | FSO, STAT-TAB table px-x-0102010000_104 (STATPOP), exported by hand from www.pxweb.bfs.admin.ch | free use, source must be cited |
 | `swissBOUNDARIES3D_1_5_LV95_LN02.gdb` | Federal Office of Topography swisstopo, swissBOUNDARIES3D | open government data, source must be cited ("© swisstopo") |
 | `STATPOP_2022_Gemeinden_Anwesenheitsbewilligung_detailliert_alleBevtypen.xlsx` | FSO, STATPOP 2022, permanent residents by residence permit and commune; not online, sent on request by the FSO information centre, Demography and Migration section (info.dem@bfs.admin.ch), 2026 | published here with the FSO's agreement; source must be cited |
 

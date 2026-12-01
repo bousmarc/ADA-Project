@@ -10,6 +10,8 @@ Input  : data/raw/swissBOUNDARIES3D_1_5_LV95_LN02.gdb   (swisstopo, free open da
          data/raw/population_2022.csv                   (the 2025 commune list)
 Output : data/processed/commune_geo.csv
          code, x_lv95, y_lv95, border_km, border_commune, geo_approx
+         data/processed/commune_shapes.gpkg   (simplified shapes for the maps:
+         layers communes, lakes, canton_borders)
 
 Coordinates are Swiss LV95 (EPSG:2056), in metres: x = east, y = north.
 Source: Federal Office of Topography swisstopo, swissBOUNDARIES3D.
@@ -55,6 +57,7 @@ LATER_CHANGES = {           # 2025 commune number -> 2026 polygon number
 com = gpd.read_file(GDB, layer="TLM_HOHEITSGEBIET")
 com = com[com["ICC"] == "CH"]                   # drop Liechtenstein, Büsingen (DE), Campione (IT)
 com = com.set_crs(2056, allow_override=True)    # LV95 (the file also stores heights; we use 2D)
+lakes = com[com["BFS_NUMMER"] >= 9000]          # the 10 lakes that belong to no commune (for maps)
 
 # Keep only real communes: lakes (numbers 9xxx) and jointly owned land
 # (e.g. "Comunanza", "Staatswald Galm") have no residents and are not communes.
@@ -119,3 +122,31 @@ print(f"Communes: {len(out)} | approximate position: {out['geo_approx'].sum()} |
       f"border communes: {out['border_commune'].sum()}")
 out.to_csv(PROCESSED / "commune_geo.csv", index=False, encoding="utf-8-sig")
 print(f"Saved -> {PROCESSED / 'commune_geo.csv'}")
+
+
+# ---------------------------------------------------------------------------
+# 5. Simplified shapes for the maps (helpers.draw_commune_map): one polygon per
+#    2025 commune, the lakes, and the canton outlines. Simplified to 100 m,
+#    invisible at the size of a figure, so the file stays small.
+#    The communes that merged in 2025-2026 (geo_approx = 1) share one polygon.
+# ---------------------------------------------------------------------------
+SHAPES = PROCESSED / "commune_shapes.gpkg"
+SHAPES.unlink(missing_ok=True)
+polygon_of = {p: g for p, g in zip(com["BFS_NUMMER"].astype(int), shapely.force_2d(com.geometry.to_numpy()))}
+shapes_2025 = gpd.GeoDataFrame(
+    {"code": sorted(communes_2025)},
+    geometry=[polygon_of[LATER_CHANGES.get(c, c)] for c in sorted(communes_2025)], crs=2056)
+shapes_2025.geometry = shapes_2025.geometry.simplify(100)
+shapes_2025.to_file(SHAPES, layer="communes")
+
+lakes_2d = gpd.GeoDataFrame(geometry=shapely.force_2d(lakes.geometry.to_numpy()), crs=2056)
+lakes_2d.geometry = lakes_2d.geometry.simplify(100)
+lakes_2d.to_file(SHAPES, layer="lakes")
+
+cantons = gpd.read_file(GDB, layer="TLM_KANTONSGEBIET").set_crs(2056, allow_override=True)
+cantons = cantons[cantons["ICC"] == "CH"] if "ICC" in cantons else cantons
+canton_lines = gpd.GeoDataFrame(geometry=shapely.force_2d(cantons.geometry.boundary.to_numpy()), crs=2056)
+canton_lines.geometry = canton_lines.geometry.simplify(100)
+canton_lines.to_file(SHAPES, layer="canton_borders")
+assert len(shapes_2025) == len(communes_2025)
+print(f"Saved -> {SHAPES} ({SHAPES.stat().st_size / 1e6:.1f} MB)")

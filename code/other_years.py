@@ -21,6 +21,7 @@ B. Panel 2011-2022: one row per commune and year, same variables as the 2022 cro
             data/raw/statistik-dbst-np-kennzahlen-{mit,ohne}-2022.xlsx                      (ESTV)
             data/raw/commune_mutations_2011_2025.xlsx          (FSO mutation register)
             data/processed/communes_2022.csv                   (canton, urban/rural, language)
+            data/raw/px-x-0102010000_104_*.xlsx                (FSO STAT-TAB, nationality, 2025 list)
    Output : data/processed/panel_2011_2022.csv   (2,115 communes x 12 years)
 
 Decisions:
@@ -212,6 +213,8 @@ def build_panel():
     pop = pd.concat([read_population_panel(year) for year in YEARS], ignore_index=True)
     sa = pd.concat([read_sa_panel(year) for year in YEARS], ignore_index=True)
     jobs = pd.concat([read_jobs_panel(year, to_new) for year in YEARS], ignore_index=True)
+    # Five nationality groups, same definition as in the 2022 cross-section (helpers.py)
+    nat = helpers.read_nationality_groups(YEARS)
 
     # Merge into one long table: one row per commune and year
     static = pd.read_csv(PROCESSED / "communes_2022.csv", encoding="utf-8-sig",
@@ -219,12 +222,21 @@ def build_panel():
     panel = (pop.merge(sa, on=["code", "year"], how="left", validate="1:1")
                 .merge(jobs, on=["code", "year"], how="left", validate="1:1")
                 .merge(tax, on=["code", "year"], how="left", validate="1:1")
+                .merge(nat, on=["code", "year"], how="left", validate="1:1")
                 .merge(static, on="code", how="left", validate="m:1"))
 
     panel["tax_per_capita"] = panel["tax_total"] / panel["population"]     # CHF per resident
     panel["log_tax"] = np.log(panel["tax_per_capita"])
     panel["jobs_per_capita"] = panel["jobs_total"] / panel["population"]
     panel["filers_per_capita"] = panel["filers"] / panel["population"]
+    # Nationality groups in % of all residents (they add up to the foreign share).
+    # STAT-TAB and the Map Explorer both come from STATPOP: same population every year.
+    assert (panel["statpop_nat_total"] == panel["population"]).all(), "STAT-TAB population differs"
+    for group in helpers.NAT_GROUPS:
+        panel[group] = 100 * panel[group] / panel["population"]
+    nat_gap = (panel[helpers.NAT_GROUPS].sum(axis=1) - panel["foreign_share"]).abs()
+    assert nat_gap.dropna().max() < 0.06, "nationality groups do not add up to the foreign share"
+    panel = panel.drop(columns=["statpop_nat_total", "foreigners_nat"])   # used only for checks
 
     first = ["code", "name", "year", "canton", "major_region", "urban_rural", "language"]
     panel = panel[first + [c for c in panel.columns if c not in first]]
@@ -245,7 +257,7 @@ def build_panel():
     # The 2022 rows must reproduce the cross-section (same sources, built separately)
     cross = pd.read_csv(PROCESSED / "communes_2022.csv", encoding="utf-8-sig").set_index("code")
     p22 = panel[panel["year"] == 2022].set_index("code").loc[cross.index]
-    for col in ["population", "foreign_share", "tax_total", "filers", "taxpayers"]:
+    for col in ["population", "foreign_share", "tax_total", "filers", "taxpayers"] + helpers.NAT_GROUPS:
         assert np.allclose(p22[col], cross[col], equal_nan=True), f"2022 {col} differs from communes_2022.csv"
     same_sa = np.isclose(p22["sa_rate"], cross["sa_rate"]) | (p22["sa_rate"].isna() & cross["sa_rate"].isna())
     print(f"2022 rows reproduce communes_2022.csv (SA rate identical in {same_sa.sum()} of {len(cross)} communes)")

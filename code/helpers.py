@@ -146,6 +146,75 @@ def harmonise(df, count_columns, name, to_new, communes, strict_columns=()):
     return out
 
 
+# Foreign residents by nationality group (FSO STAT-TAB px-x-0102010000_104). Groups fixed
+# BEFORE looking at any result, from what is known about the typical education and income
+# of each group in Switzerland. The fifth group, nat_rest_world, is every other nationality
+# (incl. stateless and unknown). Used by clean_merge.py (2022) and other_years.py (panel).
+NATIONALITY_GROUPS = {
+    "nat_nw_europe": [          # North/West Europe and North America (mostly high-skilled)
+        "Allemagne", "France", "Autriche", "Royaume-Uni", "Pays-Bas", "Belgique", "Luxembourg",
+        "Irlande", "Danemark", "Suède", "Norvège", "Finlande", "Islande", "Liechtenstein",
+        "Monaco", "États-Unis", "Canada", "Australie", "Nouvelle-Zélande"],
+    "nat_south_europe": [       # Southern Europe (older labour migration)
+        "Italie", "Portugal", "Espagne", "Grèce", "Malte", "Chypre", "Andorre", "Saint-Marin",
+        "Cité du Vatican"],
+    "nat_balkans_turkey": [     # former Yugoslavia, Albania and Turkey
+        "Kosovo", "Serbie", "Macédoine du Nord", "Bosnie et Herzégovine", "Croatie", "Slovénie",
+        "Monténégro", "Albanie", "Türkiye"],
+    "nat_east_eu": [            # EU members since 2004/2007
+        "Pologne", "Roumanie", "Hongrie", "Bulgarie", "Slovaquie", "Tchéquie", "Estonie",
+        "Lettonie", "Lituanie"],
+}
+NAT_GROUPS = list(NATIONALITY_GROUPS) + ["nat_rest_world"]
+
+
+def read_nationality_groups(years):
+    """Permanent foreign residents in the five nationality groups (counts), one row per
+    commune and year. Reads every STAT-TAB export data/raw/px-x-0102010000_104_*.xlsx
+    (exported by hand: a few years per file, all communes, all nationalities, place of
+    birth = total). STAT-TAB puts every year on the 2025 commune list: no merger mapping.
+    Returns code, year, statpop_nat_total (all residents), foreigners_nat and the 5 groups."""
+    frames = []
+    for path in sorted(RAW.glob("px-x-0102010000_104_*.xlsx")):
+        x = pd.read_excel(path, header=None)
+        names = x.iloc[2]                                     # nationality names (row 3)
+        check_header(names, 6, "Nationalité - total")
+        check_header(names, 7, "Suisse")
+        x[1] = x[1].ffill()                                   # year: only on its first row
+        x[3] = x[3].ffill()                                   # commune: only on its first row
+        x = x[x[1].isin(years) & (x[5] == "Population résidante permanente")
+              & x[3].astype(str).str.startswith("......")]    # communes, not cantons/districts
+        if x.empty:
+            continue
+        foreign_cols = {name: col for col, name in names.iloc[8:].items()}   # after "Suisse"
+        listed = [n for group in NATIONALITY_GROUPS.values() for n in group]
+        assert len(listed) == len(set(listed)), "a nationality is in two groups"
+        assert set(listed) <= set(foreign_cols), f"{path.name}: a nationality name is missing"
+
+        numbers = x[list(range(6, x.shape[1]))].apply(pd.to_numeric)    # stops on hidden cells
+        out = pd.DataFrame({"code": x[3].str.extract(r"\.{6}(\d+)")[0].astype(int).values,
+                            "year": x[1].astype(int).values,
+                            "statpop_nat_total": numbers[6].values,
+                            "foreigners_nat": (numbers[6] - numbers[7]).values})
+        for group, members in NATIONALITY_GROUPS.items():
+            out[group] = numbers[[foreign_cols[n] for n in members]].sum(axis=1).values
+        out["nat_rest_world"] = out["foreigners_nat"] - out[list(NATIONALITY_GROUPS)].sum(axis=1)
+        # the nationality columns add up to the foreigners: nobody lost or counted twice
+        all_foreign = numbers[list(foreign_cols.values())].sum(axis=1).values
+        assert (all_foreign == out["foreigners_nat"]).all(), f"{path.name}: nationalities do not add up"
+        assert (out["nat_rest_world"] >= 0).all()
+        frames.append(out)
+
+    nat = pd.concat(frames, ignore_index=True).drop_duplicates()   # a year exported twice: same rows
+    assert not nat.duplicated(["code", "year"]).any(), "a year differs between two STAT-TAB exports"
+    missing_years = set(years) - set(nat["year"])
+    assert not missing_years, f"STAT-TAB nationality: years not downloaded: {sorted(missing_years)}"
+    communes = communes_2025()
+    for year, rows in nat.groupby("year"):
+        assert set(rows["code"]) == communes, f"STAT-TAB nationality {year}: not the 2025 list"
+    return nat.sort_values(["code", "year"]).reset_index(drop=True)
+
+
 # ---------------------------------------------------------------------------
 # 4. Plot style: the same colours and labels in every figure
 #    Colours come from a colour-blind-safe reference palette and were checked
@@ -225,6 +294,11 @@ LABELS = {
     "french_share_foreign": "French nationals (% of foreign residents)",
     "neighbour_share_foreign": "German + French nationals (% of foreign residents)",
     "neighbour_share_pop": "German + French nationals (% of population)",
+    "nat_nw_europe": "North/West Europe and N. America (% of residents)",
+    "nat_south_europe": "Southern Europe (% of residents)",
+    "nat_balkans_turkey": "Balkans and Turkey (% of residents)",
+    "nat_east_eu": "Eastern EU (% of residents)",
+    "nat_rest_world": "Rest of the world (% of residents)",
     "share_single_family": "Residents of single-family houses (%)",
     "tax_burden_100k": "Income tax burden at CHF 100k, single (%)",
     "tax_burden_200k": "Income tax burden at CHF 200k, single (%)",
@@ -236,6 +310,31 @@ def save_figure(fig, path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=300, bbox_inches="tight")
+
+
+def draw_commune_map(ax, values, population, norm, cmap=None, title=""):
+    """Map of Switzerland with every commune coloured by `values` (a Series indexed by
+    commune code); grey = missing. Real commune shapes from data/processed/commune_shapes.gpkg
+    (made by code/geo_features.py), with lakes and canton borders. A few communes merged in
+    2025-2026 share one shape: the largest one is drawn last, so its value shows.
+    Returns the colour mapping, for plt.colorbar. Notebooks descriptive_stats, clustering."""
+    import geopandas as gpd
+    from matplotlib.cm import ScalarMappable
+    shapes_file = PROCESSED / "commune_shapes.gpkg"
+    communes = gpd.read_file(shapes_file, layer="communes")
+    communes["value"] = communes["code"].map(values)
+    communes["population"] = communes["code"].map(population)
+    communes = communes.sort_values("population")            # largest drawn last
+    cmap = cmap or SEQUENTIAL
+    missing = communes["value"].isna()
+    communes[missing].plot(ax=ax, color=INK["grid"], linewidth=0)
+    communes[~missing].plot(ax=ax, color=cmap(norm(communes.loc[~missing, "value"])), linewidth=0)
+    gpd.read_file(shapes_file, layer="lakes").plot(ax=ax, color="#d7e6f5", linewidth=0)
+    gpd.read_file(shapes_file, layer="canton_borders").plot(ax=ax, color="white", linewidth=0.5)
+    ax.set_aspect("equal")
+    ax.set_axis_off()
+    ax.set_title(title)
+    return ScalarMappable(norm=norm, cmap=cmap)
 
 
 # ---------------------------------------------------------------------------
