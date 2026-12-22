@@ -2,7 +2,7 @@
 
 Advanced Data Analytics, HEC Lausanne, autumn 2026. Author: Marc Boustany.
 
-**What it does.** Across the 2,115 Swiss communes (2022), the project asks whether the share of foreign residents, and *which* foreigners (permit B, C, L, asylum, international officials), is associated with federal income tax per resident and the social assistance rate, after controls. It compares a linear model with flexible machine-learning models and looks for commune types with clustering. The results are associations, not causal effects.
+**The question.** Across the 2,115 Swiss communes (2022), is a higher share of foreign residents associated with higher or lower federal income tax per resident and social assistance (SA) rate, once size, age, density, jobs, commune type, language and canton are controlled for? And does it matter *which* foreigners (permit type, nationality group)? I start with OLS, then check whether flexible machine-learning models find shapes OLS misses, group communes into types with PCA and clustering, and finally test the results on later years and on a 2011-2022 panel. Everything is an association between communes, not a causal effect, and the outcomes are fiscal indicators, not a fiscal balance.
 
 ## Install
 Python 3.12 (tested in the course's Nuvolos workspace).
@@ -11,28 +11,28 @@ pip install -r requirements.txt
 ```
 
 ## Run
-Everything, from the raw data to every table and figure, with one command from the repository folder (about 60 minutes on a laptop; about 15 minutes without notebooks tuning and gaussian_process, which can be switched off at the top of `run_all.py`):
+One command from the repository folder runs everything, from the raw data to every table and figure (about 75 minutes on a laptop, about 30 without the tuning and gaussian_process notebooks, which can be switched off at the top of `run_all.py`):
 ```bash
 python run_all.py
 ```
-It runs the steps below in this order; each notebook is run from top to bottom in a fresh kernel and saved with its outputs. Switches at the top of `run_all.py` skip steps that have already run. Each step can also be run on its own:
+The steps run in this order, because each one reads what the one before saved. Each notebook runs top to bottom in a fresh kernel and is saved with its outputs. Every step can also be run on its own:
 
-| Step | File | Produces | Time |
+| Step | File | What it does / produces | Time |
 |---|---|---|---|
-| 1 | `python code/geo_features.py` | `data/processed/commune_geo.csv` (position, distance to border) and `data/processed/commune_shapes.gpkg` (simplified commune shapes, lakes and canton borders, for the maps) | ~2 min |
-| 2 | `python code/clean_merge.py` | `data/processed/communes_2022.csv` (2,115 communes × 63 columns) | < 1 min |
-| 2b | `python code/other_years.py` | `data/processed/outcomes_later_years.csv` (tax 2023, social assistance 2023–2024, for the out-of-time test) and `data/processed/panel_2011_2022.csv` (2,115 communes × 12 years) | ~15 seconds |
-| 3 | `notebooks/descriptive_stats.ipynb` | tables, figures and LaTeX tables in `Results/descriptive/` | < 1 min |
-| 4 | `notebooks/regression_ols.ipynb` | regression tables, figures and LaTeX tables in `Results/regressions/` | ~1 min |
-| 4b | `notebooks/specification_curve.ipynb` | specification curve: the two key results under every combination of controls, sample, weights and outcome, in `Results/specification_curve/` | < 1 min |
-| 4c | `notebooks/missing_sa.ipynb` | which communes have a hidden SA rate (logistic regression, random forest, boosting), and the SA result reweighted by inverse probability weighting, in `Results/missing_sa/` | < 1 min |
-| 5 | `notebooks/machine_learning.ipynb` | model comparison, figures and LaTeX tables in `Results/ml/` | ~10 min |
-| 5b | `notebooks/tuning.ipynb` | every tuning option tried (number of trees, full grids, narrow vs wide search, canton-fold tuning) in `Results/tuning/` | ~20 min |
-| 5c | `notebooks/gaussian_process.ipynb` | Gaussian processes taken further: four kernels (RBF, one length-scale per feature, Matérn), learned length-scales, coverage of the prediction intervals, in `Results/gaussian_process/` | ~25 min |
-| 6 | `notebooks/clustering.ipynb` | PCA, commune types, figures and LaTeX tables in `Results/clustering/` | < 1 min |
-| 7 | `notebooks/over_time.ipynb` | Part A: out-of-time test of the 2022 results (2023–2024) in `Results/out_of_time/`; Part B: panel 2011–2022 with commune and canton × year fixed effects (pyfixest), long difference, robustness, slopes by commune type and tax split, in `Results/panel/` | ~3 min |
+| 1 | `python code/geo_features.py` | position of each commune and distance to the border (`data/processed/commune_geo.csv`), simplified shapes for the maps (`data/processed/commune_shapes.gpkg`) | ~2 min |
+| 2 | `python code/clean_merge.py` | the 2022 dataset: harmonises commune numbers, merges all sources, builds the variables (`data/processed/communes_2022.csv`, 2,115 communes × 63 columns) | < 1 min |
+| 2b | `python code/other_years.py` | tax 2023 and SA 2023-2024 for the out-of-time test (`outcomes_later_years.csv`), and the panel 2011-2022 (`panel_2011_2022.csv`, 2,115 communes × 12 years) | ~15 s |
+| 3 | `notebooks/descriptive_stats.ipynb` | first look: distributions, correlations, dot maps and real-shape maps, permit and nationality mix → `Results/descriptive/` | < 1 min |
+| 4 | `notebooks/regression_ols.ipynb` | OLS M1-M4 with canton fixed effects and clustered SEs, curves and urban/rural slopes, permits and nationality groups, diagnostics and residual map with Moran's I, Lasso/Ridge, robustness (wild bootstrap, Oster bounds, tax at source) → `Results/regressions/` | ~1 min |
+| 4b | `notebooks/specification_curve.ipynb` | the two key results under every reasonable combination of controls, sample, weights and outcome → `Results/specification_curve/` | < 1 min |
+| 4c | `notebooks/missing_sa.ipynb` | which communes hide their SA rate (logit, forest, boosting, plus k-NN and naive Bayes as baselines, confusion matrix), and the SA result reweighted with inverse probability weights → `Results/missing_sa/` | < 1 min |
+| 5 | `notebooks/machine_learning.ipynb` | tree, forest, boosting, Gaussian process and neural network vs OLS on random and canton folds, permutation importance, partial dependence, location, double ML → `Results/ml/` | ~12 min |
+| 5b | `notebooks/tuning.ipynb` | every tuning option tried (number of trees, full grids, narrow vs wide search, canton-fold tuning) → `Results/tuning/` | ~25 min |
+| 5c | `notebooks/gaussian_process.ipynb` | four kernels, learned length-scales, coverage of the prediction intervals, GP curve with its band → `Results/gaussian_process/` | ~25 min |
+| 6 | `notebooks/clustering.ipynb` | PCA, four commune types, slope within each type, nationality mix of each type, checks on the types (purity, Dunn/BetaCV, soft assignment) → `Results/clustering/` | < 1 min |
+| 7 | `notebooks/over_time.ipynb` | Part A: the 2022 results with 2023-2024 outcomes → `Results/out_of_time/`; Part B: panel 2011-2022 with commune and canton × year fixed effects (pyfixest) → `Results/panel/` | ~3 min |
 
-Each stage reads only what the previous one saved. Notebooks run top to bottom from a fresh kernel. `Results/` is created by the code and holds every table and figure, including those in the paper. Shared functions are in `code/helpers.py`. Hardware: a standard laptop / Nuvolos; no GPU.
+`Results/` is created by the code and holds every table (CSV and LaTeX) and figure, including those in the paper. Shared functions (loading the samples, labels, colours, clustered regressions) are in `code/helpers.py`. No GPU needed.
 
 ## Data
 The main data refer to 2022, at commune level, on the commune list of 6 April 2025. Files for 2023–2025 are used only for an out-of-time test of the 2022 results; files for 2011–2021 only for the panel (Part B of notebook over_time).
@@ -53,6 +53,3 @@ The main data refer to 2022, at commune level, on the commune list of 6 April 20
 | `px-x-0102010000_104_*.xlsx` (5 files; years 2011–2023, permanent residents by commune and nationality, 2025 commune list, no hidden cells; grouped into five nationality groups in `code/helpers.py`) | FSO, STAT-TAB table px-x-0102010000_104 (STATPOP), exported by hand from www.pxweb.bfs.admin.ch | free use, source must be cited |
 | `swissBOUNDARIES3D_1_5_LV95_LN02.gdb` | Federal Office of Topography swisstopo, swissBOUNDARIES3D | open government data, source must be cited ("© swisstopo") |
 | `STATPOP_2022_Gemeinden_Anwesenheitsbewilligung_detailliert_alleBevtypen.xlsx` | FSO, STATPOP 2022, permanent residents by residence permit and commune; not online, sent on request by the FSO information centre, Demography and Migration section (info.dem@bfs.admin.ch), 2026 | published here with the FSO's agreement; source must be cited |
-
-## Use of AI tools
-Claude (Anthropic) helped write the data-preparation code and the shared helpers; this is marked at the top of each file and declared in the paper's appendix.

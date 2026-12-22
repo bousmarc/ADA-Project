@@ -3,8 +3,8 @@
 Dep. Variable:                log_tax   R-squared:                       0.599
 Model:                            OLS   Adj. R-squared:                  0.591
 Method:                 Least Squares   F-statistic:                     437.9
-Date:                Tue, 01 Dec 2026   Prob (F-statistic):           4.11e-26
-Time:                        13:40:29   Log-Likelihood:                -1150.6
+Date:                Tue, 22 Dec 2026   Prob (F-statistic):           4.11e-26
+Time:                        15:25:34   Log-Likelihood:                -1150.6
 No. Observations:                2108   AIC:                             2383.
 Df Residuals:                    2067   BIC:                             2615.
 Df Model:                          40                                         
