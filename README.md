@@ -9,6 +9,7 @@ Python 3.12 (tested in the course's Nuvolos workspace).
 ```bash
 pip install -r requirements.txt
 ```
+`run_all.py` also does this by itself if a package is missing or has another version.
 
 ## Run
 One command from the repository folder runs everything, from the raw data to every table and figure (about 75 minutes on a laptop, about 30 without the tuning and gaussian_process notebooks, which can be switched off at the top of `run_all.py`):

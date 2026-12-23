@@ -3,6 +3,7 @@ run_all.py
 
 Runs the whole project, from the raw data to every table and figure in Results/.
 Run from the project folder: python run_all.py
+Installs the packages of requirements.txt first if any is missing.
 About 75 minutes in total (about 30 without tuning and gaussian_process).
 
 Order matters, each step reads what the previous one saved:
@@ -17,12 +18,34 @@ To rerun faster, switch off steps that already ran.
 import subprocess
 import sys
 import time
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent
+
+
+def packages_ready():
+    """True if every package of requirements.txt is installed in the exact version"""
+    for line in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines():
+        line = line.split("#")[0].strip()       # drop the comments
+        if line:
+            name, wanted = line.split("==")
+            try:
+                if version(name) != wanted:
+                    return False
+            except PackageNotFoundError:
+                return False
+    return True
+
+
+if not packages_ready():
+    print("Installing the packages of requirements.txt")
+    subprocess.run([sys.executable, "-m", "pip", "install", "-r", str(ROOT / "requirements.txt")],
+                   check=True)
+
+# imported only now, because they may just have been installed
 import nbformat
 from nbclient import NotebookClient
-
-ROOT = Path(__file__).resolve().parent
 
 RUN_GEO = True          # step 1
 RUN_DATA = True         # step 2
