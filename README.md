@@ -54,3 +54,17 @@ The main data refer to 2022, at commune level, on the commune list of 6 April 20
 | `px-x-0102010000_104_*.xlsx` (5 files; years 2011–2023, permanent residents by commune and nationality, 2025 commune list, no hidden cells; grouped into five nationality groups in `code/helpers.py`) | FSO, STAT-TAB table px-x-0102010000_104 (STATPOP), exported by hand from www.pxweb.bfs.admin.ch | free use, source must be cited |
 | `swissBOUNDARIES3D_1_5_LV95_LN02.gdb` | Federal Office of Topography swisstopo, swissBOUNDARIES3D | open government data, source must be cited ("© swisstopo") |
 | `STATPOP_2022_Gemeinden_Anwesenheitsbewilligung_detailliert_alleBevtypen.xlsx` | FSO, STATPOP 2022, permanent residents by residence permit and commune; not online, sent on request by the FSO information centre, Demography and Migration section (info.dem@bfs.admin.ch), 2026 | published here with the FSO's agreement; source must be cited |
+
+## Use of AI
+
+I used Claude (Anthropic) throughout the project for help with the code, the paper, suggestions, explanations and planning. It only worked when I asked it to, and I decided every next step myself.
+
+**How I worked with it.** I built the notebooks chunk by chunk: I ran each chunk, read the output, and asked about anything I did not understand or expect before moving on. I chose the methods based on the course notes, the literature and my own experience. Two examples are leaving income out of the regression controls, and adding canton-held-out folds to the random cross-validation.
+
+**What it produced.** Claude Code helped write the data scripts, `helpers.py`, `run_all.py` and the notebook code. It ran the notebooks, compared their outputs and expanded my interpretation comments. For the paper, it helped with the outline, first drafts of paragraphs, rewriting unclear passages and LaTeX formatting.
+
+**Course material.** No course code was copied line by line. Parts of `missing_sa`, `gaussian_process` and `clustering` follow demos or slides from Lectures 6, 10 and 12, and each one is marked by a comment in the notebook.
+
+**For more detail, see Appendix B of the paper.**
+
+I reviewed all code and text and am responsible for everything submitted.
