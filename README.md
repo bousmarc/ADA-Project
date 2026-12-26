@@ -4,6 +4,9 @@ Advanced Data Analytics, HEC Lausanne, autumn 2026. Author: Marc Boustany.
 
 **The question.** Across the 2,115 Swiss communes (2022), is a higher share of foreign residents associated with higher or lower federal income tax per resident and social assistance (SA) rate, once size, age, density, jobs, commune type, language and canton are controlled for? And does it matter *which* foreigners (permit type, nationality group)? I start with OLS, then check whether flexible machine-learning models find shapes OLS misses, group communes into types with PCA and clustering, and finally test the results on later years and on a 2011-2022 panel. Everything is an association between communes, not a causal effect, and the outcomes are fiscal indicators, not a fiscal balance.
 
+## Presentation
+Video recording (about 13 minutes): https://youtu.be/byq2B6exMQ4
+
 ## Install
 Python 3.12 (tested in the course's Nuvolos workspace).
 ```bash
